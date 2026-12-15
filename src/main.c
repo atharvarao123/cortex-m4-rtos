@@ -1,6 +1,8 @@
 #include "uart.h"
 #include "tick.h"
 #include "kprintf.h"
+#include "assert.h"
+
 void print_hello();
 
 int main(void)
@@ -8,7 +10,7 @@ int main(void)
     uart_init();
     tick_init();
     
-    kernal_printf("%s","hello from RTOS");
+    OS_ASSERT(1==2);
 
     for (;;) {
         
