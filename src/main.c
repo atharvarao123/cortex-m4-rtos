@@ -8,13 +8,14 @@ void print_hello();
 int main(void)
 {
     uart_init();
-    tick_init();
-    
-    OS_ASSERT(1==2);
+
+    __asm volatile ("udf #0");
+    //writing to null, should trigger hard fault
 
     for (;;) {
-        
+
         __asm volatile ("wfi");   /* sleep until an interrupt */
+
     }
 }
 

@@ -13,7 +13,7 @@ void tick_init(void)
 
 
     SYST_CSR = SYST_CSR & ~ (1U); //disable systick
-    SYST_RVR = (CPU_HZ/TICK_HZ) - 1; // 0 is also counted a valid clock cycle
+    SYST_RVR = (CPU_HZ/TICK_HZ) - 1; // -1 since 0 is also counted a valid clock cycle
     SYST_CVR = 0; //reset current value
 
     SYST_CSR = SYST_CSR | (1U<<1); //enable interrupt 
