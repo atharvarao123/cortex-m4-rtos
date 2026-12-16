@@ -18,8 +18,10 @@ typedef struct{
 void create(void(*fpointer)(void*));
 
 void start();
-
-uint32_t* getsp();
-
+void yield();
+uint32_t *getsp(void);
+void setsp(uint32_t *sp);
+TCB *getcurrent(void);
+void pick_next();
 
 #endif

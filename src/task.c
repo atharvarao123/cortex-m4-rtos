@@ -1,5 +1,5 @@
 #include "task.h"
-
+#define SCB_ICSR (*(volatile uint32_t *)0xE000ED04)
 
 
 //psp is at the top of the current tasks i.e stack pointer
@@ -38,6 +38,19 @@ void create(void(*fpointer)(void*)){
 }
 
 
+//set bit 28 in ICSR
+
+
+
+void yield(){
+    SCB_ICSR =  (1U<<28); //atomic write 
+}
+
+void pick_next(){
+    
+}
+
+
 void start(){
 
     current_tcb = &tasks[0];
@@ -51,5 +64,15 @@ void start(){
 }
 
 uint32_t* getsp(){
-    return tasks[0].stackPointer;
+    return current_tcb->stackPointer;
+}
+
+
+TCB* getcurrent(){
+    return current_tcb;
+}
+
+void setsp(uint32_t *sp)
+{
+    current_tcb->stackPointer = sp;
 }
