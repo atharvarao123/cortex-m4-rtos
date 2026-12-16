@@ -2,14 +2,21 @@
 #include "tick.h"
 #include "kprintf.h"
 #include "assert.h"
+#include "task.h"
 
-void print_hello();
+void print_hello(void* pvParameters){
+
+    for(;;){
+
+    }
+
+}
 
 int main(void)
 {
     uart_init();
 
-    __asm volatile ("udf #0");
+    create(print_hello);
     //writing to null, should trigger hard fault
 
     for (;;) {

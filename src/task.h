@@ -1,0 +1,20 @@
+#ifndef TASK_H
+
+#define TASK_H
+#define ENTRIES 256
+#define MAX_TASKS 1
+#include "stdint.h"
+
+
+
+
+typedef struct{
+    uint32_t *stackPointer;
+    uint32_t stackMemory[ENTRIES]; //1 KB per task
+    void (*entry)(void* pvParameters);
+}TCB;
+
+
+void create(void(*fpointer)(void*));
+
+#endif
