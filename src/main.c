@@ -17,6 +17,7 @@ int main(void)
     uart_init();
 
     create(print_hello);
+    start(); //svc handler
     //writing to null, should trigger hard fault
 
     for (;;) {

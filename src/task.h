@@ -17,4 +17,9 @@ typedef struct{
 
 void create(void(*fpointer)(void*));
 
+void start();
+
+uint32_t* getsp();
+
+
 #endif

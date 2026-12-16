@@ -50,6 +50,6 @@ void start(){
 
 }
 
-uint32_t getsp(){
+uint32_t* getsp(){
     return tasks[0].stackPointer;
 }
