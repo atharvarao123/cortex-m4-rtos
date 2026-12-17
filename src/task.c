@@ -47,7 +47,12 @@ void yield(){
 }
 
 void pick_next(){
-    
+    if(current_tcb == &tasks[0]){
+        current_tcb = &tasks[1];
+    }
+    else{
+        current_tcb = &tasks[0];
+    }
 }
 
 

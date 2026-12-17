@@ -4,6 +4,7 @@
 #define SYST_CSR (*(volatile uint32_t *)0xE000E010)  //control
 #define SYST_RVR (*(volatile uint32_t *)0xE000E014)  //reload
 #define SYST_CVR (*(volatile uint32_t *)0xE000E018)  //current
+#define SCB_ICSR (*(volatile uint32_t *)0xE000ED04)
 
 static volatile uint32_t ticks;
 
@@ -25,6 +26,7 @@ void tick_init(void)
 void SysTick_Handler(void)
 {
     ticks++; // every time the interrupt is called, tick count goes up by one 
+    SCB_ICSR =  (1U<<28); // pendSV
 
 }
 

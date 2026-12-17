@@ -2,7 +2,7 @@
 
 #define TASK_H
 #define ENTRIES 256
-#define MAX_TASKS 1
+#define MAX_TASKS 2
 #include "stdint.h"
 
 
