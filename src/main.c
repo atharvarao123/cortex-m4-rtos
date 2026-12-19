@@ -23,16 +23,18 @@ int main(void)
     uart_init();
     SCB_SHPR3 |= (0xFFu << 16); //set priority for pendsv
     tick_init();
-    create(print_hello);
-    create(print_hellob);
+    create(print_hello,31);
+    create(print_hellob,2);
     start(); //svc handler
-    //writing to null, should trigger hard fault
 
     for (;;) {
 
         __asm volatile ("wfi");   /* sleep until an interrupt */
 
     }
+
+
+    
 }
 
 

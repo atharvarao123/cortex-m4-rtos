@@ -1,4 +1,5 @@
 #include "task.h"
+#include "assert.h"
 #define SCB_ICSR (*(volatile uint32_t *)0xE000ED04)
 
 
@@ -7,6 +8,8 @@
 static TCB tasks[MAX_TASKS];
 static TCB *current_tcb = 0; // this is the current task which is currently set to NULL
 static uint32_t num_tasks = 0;
+static TCB *tasks_by_priority[32];
+static uint32_t task_bitmap = 0;
 
 
 
@@ -17,7 +20,7 @@ static uint32_t num_tasks = 0;
 //software frame must be backed up software when context switches 
 
 
-void create(void(*fpointer)(void*)){
+void create(void(*fpointer)(void*),uint8_t priority){
     tasks[num_tasks].entry = fpointer;
     tasks[num_tasks].stackPointer = &(tasks[num_tasks].stackMemory[ENTRIES]); // go to the boundary of the array created
     tasks[num_tasks].stackPointer = (uint32_t*)((uint32_t)(tasks[num_tasks].stackPointer) & (~7U));
@@ -34,7 +37,16 @@ void create(void(*fpointer)(void*)){
         *(tasks[num_tasks].stackPointer) = 0; //set the rest of the registers to 0
 
     }
+
+    //set the task to be ready
+    tasks[num_tasks].state = STATE_READY;
+    tasks[num_tasks].priority = priority;
+    task_bitmap |= 1U<<priority;
+
+    tasks_by_priority[priority] = &tasks[num_tasks];
+
     num_tasks++;
+
 }
 
 
@@ -47,18 +59,25 @@ void yield(){
 }
 
 void pick_next(){
-    if(current_tcb == &tasks[0]){
-        current_tcb = &tasks[1];
+
+    //O(1) bitmap implementation to pick the next task based on priority
+    OS_ASSERT(task_bitmap != 0);
+    uint32_t highestPriority = 31 - __builtin_clz(task_bitmap);
+
+    if(tasks_by_priority[highestPriority]->state == STATE_READY){
+            current_tcb = tasks_by_priority[highestPriority];
     }
     else{
-        current_tcb = &tasks[0];
+        //this should not happen
+        OS_ASSERT(tasks_by_priority[highestPriority]->state == STATE_READY);
     }
+
 }
 
 
 void start(){
 
-    current_tcb = &tasks[0];
+    pick_next();
     __asm volatile("svc #0");
 
     //should not get to here
