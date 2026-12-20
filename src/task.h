@@ -20,9 +20,10 @@ typedef struct{
     uint32_t wake_tick;
 }TCB;
 
-
+void checkTaskTickCount(uint32_t tick);
+void sleep(uint32_t tick_count);
 void create(void(*fpointer)(void*),uint8_t priority);
-
+void idle_task(void *);
 void start();
 void yield();
 uint32_t *getsp(void);

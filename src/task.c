@@ -1,5 +1,7 @@
 #include "task.h"
 #include "assert.h"
+#include "tick.h"
+#include "kprintf.h"
 #define SCB_ICSR (*(volatile uint32_t *)0xE000ED04)
 
 
@@ -52,8 +54,6 @@ void create(void(*fpointer)(void*),uint8_t priority){
 
 //set bit 28 in ICSR
 
-
-
 void yield(){
     SCB_ICSR =  (1U<<28); //atomic write 
 }
@@ -75,8 +75,36 @@ void pick_next(){
 }
 
 
-void start(){
+void sleep(uint32_t tickcount){
 
+    current_tcb->wake_tick = tick_get() + tickcount;
+    current_tcb->state = STATE_SLEEPING;
+    task_bitmap &= ~(1U<<current_tcb->priority); //set to 0 
+    yield(); //go to some other task
+
+}
+
+//O(n) task search to check for tick count 
+void checkTaskTickCount(uint32_t tick){
+    for(uint32_t i = 0; i<num_tasks;i++){
+        if(tasks[i].state == STATE_READY){
+            continue;
+        }
+        //check if ready to switch to READY state
+        //the conditional is to fix sleep(0) and overflow case
+        if((int32_t)(tick - tasks[i].wake_tick) >= 0){
+            tasks[i].state = STATE_READY;
+            task_bitmap |= 1U<<tasks[i].priority;
+        }
+    }
+}
+
+
+
+void start(){
+    // there always needs to be a task present when all other tasks are sleeping
+    // so that the bitmap is never zero
+    create(idle_task,0);
     pick_next();
     __asm volatile("svc #0");
 
@@ -99,4 +127,12 @@ TCB* getcurrent(){
 void setsp(uint32_t *sp)
 {
     current_tcb->stackPointer = sp;
+}
+
+
+
+void idle_task(void *){
+    for(;;){
+        __asm volatile ("wfi");   /* sleep until an interrupt */
+    }
 }

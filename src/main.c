@@ -8,6 +8,7 @@
 void print_hello(void*){
     for(;;){
         kernal_printf("hello from A\n");
+        sleep(3000);
     }
 
 }
@@ -15,6 +16,7 @@ void print_hello(void*){
 void print_hellob(void*){
     for(;;){
         kernal_printf("hello from B\n");
+        sleep(300);
     }
 }
 
