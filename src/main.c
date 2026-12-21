@@ -23,7 +23,7 @@ void print_hellob(void*){
 int main(void)
 {
     uart_init();
-    SCB_SHPR3 |= (0xFFu << 16); //set priority for pendsv
+    SCB_SHPR3 |= (0x80u << 24) | (0xFFu << 16); //set priority for pendsv & systick
     tick_init();
     create(print_hello,31);
     create(print_hellob,2);

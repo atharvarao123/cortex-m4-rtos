@@ -2,6 +2,7 @@
 #include "assert.h"
 #include "tick.h"
 #include "kprintf.h"
+#include "port.h"
 #define SCB_ICSR (*(volatile uint32_t *)0xE000ED04)
 
 
@@ -77,11 +78,13 @@ void pick_next(){
 
 void sleep(uint32_t tickcount){
 
+    uint32_t saved = os_enter_critical();
     current_tcb->wake_tick = tick_get() + tickcount;
     current_tcb->state = STATE_SLEEPING;
     task_bitmap &= ~(1U<<current_tcb->priority); //set to 0 
-    yield(); //go to some other task
+    os_exit_critical(saved);
 
+    yield(); //go to some other task
 }
 
 //O(n) task search to check for tick count 
