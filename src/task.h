@@ -7,7 +7,8 @@
 
 typedef enum{
     STATE_SLEEPING,
-    STATE_READY
+    STATE_READY,
+    STATE_BLOCKED
 }TASK_STATE;
 
 
@@ -26,6 +27,8 @@ void create(void(*fpointer)(void*),uint8_t priority);
 void idle_task(void *);
 void start();
 void yield();
+uint32_t* gettaskbitmap();
+TCB** gettaskbypriority();
 uint32_t *getsp(void);
 void setsp(uint32_t *sp);
 TCB *getcurrent(void);

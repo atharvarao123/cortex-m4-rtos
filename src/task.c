@@ -90,7 +90,7 @@ void sleep(uint32_t tickcount){
 //O(n) task search to check for tick count 
 void checkTaskTickCount(uint32_t tick){
     for(uint32_t i = 0; i<num_tasks;i++){
-        if(tasks[i].state == STATE_READY){
+        if(tasks[i].state == STATE_READY || tasks[i].state == STATE_BLOCKED){
             continue;
         }
         //check if ready to switch to READY state
@@ -127,12 +127,17 @@ TCB* getcurrent(){
     return current_tcb;
 }
 
+TCB** gettaskbypriority(){
+    return tasks_by_priority;
+}
 void setsp(uint32_t *sp)
 {
     current_tcb->stackPointer = sp;
 }
 
-
+uint32_t* gettaskbitmap(){
+    return &task_bitmap;
+}
 
 void idle_task(void *){
     for(;;){
