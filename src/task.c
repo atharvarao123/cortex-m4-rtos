@@ -12,6 +12,7 @@ static TCB tasks[MAX_TASKS];
 static TCB *current_tcb = 0; // this is the current task which is currently set to NULL
 static uint32_t num_tasks = 0;
 static TCB *tasks_by_priority[32];
+static TCB *tasks_by_base_priority[32];
 static uint32_t task_bitmap = 0;
 
 
@@ -44,9 +45,11 @@ void create(void(*fpointer)(void*),uint8_t priority){
     //set the task to be ready
     tasks[num_tasks].state = STATE_READY;
     tasks[num_tasks].priority = priority;
+    tasks[num_tasks].base_priority = priority;
     task_bitmap |= 1U<<priority;
 
     tasks_by_priority[priority] = &tasks[num_tasks];
+    tasks_by_base_priority[priority] = &tasks[num_tasks];
 
     num_tasks++;
 
@@ -97,6 +100,7 @@ void checkTaskTickCount(uint32_t tick){
         //the conditional is to fix sleep(0) and overflow case
         if((int32_t)(tick - tasks[i].wake_tick) >= 0){
             tasks[i].state = STATE_READY;
+            tasks_by_priority[tasks[i].priority] = &tasks[i]; //update with new priority, if there is one
             task_bitmap |= 1U<<tasks[i].priority;
         }
     }
@@ -130,6 +134,11 @@ TCB* getcurrent(){
 TCB** gettaskbypriority(){
     return tasks_by_priority;
 }
+
+TCB** gettaskbybase(){
+    return tasks_by_base_priority;
+}
+
 void setsp(uint32_t *sp)
 {
     current_tcb->stackPointer = sp;

@@ -22,7 +22,7 @@ void os_sem_wait(os_sem *sem){
         TCB* current_tcb;
         uint32_t* task_bitmap = gettaskbitmap();
         current_tcb = getcurrent();
-        sem->wait_bitmap |= 1U<<current_tcb->priority;
+        sem->wait_bitmap |= 1U<<current_tcb->base_priority;
         current_tcb->state = STATE_BLOCKED;
 
         //set task bitmap to 0 for that task
@@ -42,10 +42,16 @@ void os_sem_post(os_sem *sem){
         uint32_t* task_bitmap = gettaskbitmap();
 
         //set state, set task bitmap, and clear bit in wait_bitmap
+        TCB** tasks_by_base_priority = gettaskbybase();
         TCB** tasks_by_priority = gettaskbypriority();
-        tasks_by_priority[highestPriority]->state = STATE_READY;
-        *task_bitmap |= 1U << highestPriority;
+        TCB* waiter = tasks_by_base_priority[highestPriority];
+        
+        waiter->state = STATE_READY;
+
+        tasks_by_priority[waiter->priority] = waiter;
+        *task_bitmap |= 1U << waiter->priority;
         sem->wait_bitmap &= ~(1U << highestPriority);
+        
         os_exit_critical(saved);
         yield();
         return;

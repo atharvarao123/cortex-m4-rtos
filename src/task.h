@@ -17,6 +17,7 @@ typedef struct{
     uint32_t stackMemory[ENTRIES]; //1 KB per task
     void (*entry)(void* pvParameters);
     uint8_t priority; //0-31 31 will be highest priority
+    uint8_t base_priority;
     TASK_STATE state; 
     uint32_t wake_tick;
 }TCB;
@@ -27,6 +28,7 @@ void create(void(*fpointer)(void*),uint8_t priority);
 void idle_task(void *);
 void start();
 void yield();
+TCB** gettaskbybase();
 uint32_t* gettaskbitmap();
 TCB** gettaskbypriority();
 uint32_t *getsp(void);
