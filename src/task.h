@@ -2,7 +2,7 @@
 
 #define TASK_H
 #define ENTRIES 256
-#define MAX_TASKS 3
+#define MAX_TASKS 4
 #include "stdint.h"
 
 typedef enum{
