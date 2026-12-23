@@ -5,11 +5,34 @@
 #include "assert.h"
 #include "mutex.h"
 #include "task.h"
-
+#include "queue.h"
 #define SCB_SHPR3 (*(volatile uint32_t *)0xE000ED20)
 
 os_sem sem;
 os_mutex m;
+
+uint32_t queue[3];
+os_queue q;
+
+void task_producer(void *arg) {
+    (void)arg;
+    int val = 0;
+    for (;;) {
+        kernal_printf("[%u] P: sending %d\n", tick_get(), val);
+        os_queue_send(&q, &val);
+        val++;
+    }
+}
+
+void task_consumer(void *arg) {
+    (void)arg;
+    int val = 0;
+    for (;;) {
+        os_queue_receive(&q, &val);
+        kernal_printf("[%u] C: got %d\n", tick_get(), val);
+        sleep(500);
+    }
+}
 
 static void busy_wait(uint32_t ms)
 {
@@ -75,15 +98,15 @@ void print_hellob(void*){
 
 int main(void)
 {
-    os_mutex_init(&m);
 
     uart_init();
     SCB_SHPR3 |= (0x80u << 24) | (0xFFu << 16); //set priority for pendsv & systick
     tick_init();
 
-    create(task_low,  2);
-    create(task_med,  5);
-    create(task_high, 10);
+    os_queue_init(&q, 3, sizeof(int), (uint8_t *)queue);
+    create(task_producer, 2);
+    create(task_consumer, 5);
+    
 
     start(); //svc handler
 
