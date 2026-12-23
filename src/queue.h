@@ -21,6 +21,7 @@ typedef struct{
 void os_queue_init(os_queue* q, uint32_t capacity , uint32_t size, uint8_t* buffer);
 int os_queue_send(os_queue* q, const void* data);
 int os_queue_receive(os_queue *q, void* dst);
-
+int os_queue_receive_isr(os_queue *q, void* dst);
+int os_queue_send_isr(os_queue* q, const void* data);
 
 #endif
