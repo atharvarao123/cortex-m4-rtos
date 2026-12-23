@@ -3,6 +3,20 @@
 #include "port.h"
 #include "assert.h"
 #include "task.h"
+
+static void wake_up_task(uint32_t *wait_bitmap){
+    uint32_t highest = 31 - __builtin_clz(*wait_bitmap);
+    TCB *waiter = gettaskbybase()[highest];
+    TCB **tasks_by_priority = gettaskbypriority();
+    uint32_t *task_bitmap = gettaskbitmap();
+
+    waiter->state = STATE_READY;
+    tasks_by_priority[waiter->priority] = waiter;
+    *task_bitmap |= 1U << waiter->priority;
+    *wait_bitmap &= ~(1U << highest);
+}
+
+
 void os_queue_init(os_queue* q, uint32_t capacity , uint32_t size, uint8_t* buffer){
 
     q->capacity = capacity;
@@ -49,19 +63,7 @@ int os_queue_send(os_queue* q, const void* data){
 
     //check if any receive task is blocked, and unblock it if it is
     if(q->empty_receive_bitmap != 0){
-        uint32_t highestPriority = 31 - __builtin_clz(q->empty_receive_bitmap);
-        uint32_t* task_bitmap = gettaskbitmap();
-
-        //set state, set task bitmap, and clear bit in wait_bitmap
-        TCB** tasks_by_base_priority = gettaskbybase();
-        TCB** tasks_by_priority = gettaskbypriority();
-        TCB* waiter = tasks_by_base_priority[highestPriority];
-        
-        waiter->state = STATE_READY;
-
-        tasks_by_priority[waiter->priority] = waiter;
-        *task_bitmap |= 1U << waiter->priority;
-        q->empty_receive_bitmap &= ~(1U << highestPriority);
+        wake_up_task(&q->empty_receive_bitmap);
         os_exit_critical(saved);
         yield();
         return 1;
@@ -103,19 +105,7 @@ int os_queue_receive(os_queue *q, void* dst){
     //check if any send task is blocked and set it to running
     if(q->full_wait_bitmap != 0){
 
-        uint32_t highestPriority = 31 - __builtin_clz(q->full_wait_bitmap);
-        uint32_t* task_bitmap = gettaskbitmap();
-
-        //set state, set task bitmap, and clear bit in wait_bitmap
-        TCB** tasks_by_base_priority = gettaskbybase();
-        TCB** tasks_by_priority = gettaskbypriority();
-        TCB* waiter = tasks_by_base_priority[highestPriority];
-        
-        waiter->state = STATE_READY;
-
-        tasks_by_priority[waiter->priority] = waiter;
-        *task_bitmap |= 1U << waiter->priority;
-        q->full_wait_bitmap &= ~(1U << highestPriority);
+        wake_up_task(&q->full_wait_bitmap);
         os_exit_critical(saved);
         yield();
         return 1;
@@ -148,19 +138,7 @@ int os_queue_send_isr(os_queue* q, const void* data){
 
     //check if any receive task is blocked, and unblock it if it is
     if(q->empty_receive_bitmap != 0){
-        uint32_t highestPriority = 31 - __builtin_clz(q->empty_receive_bitmap);
-        uint32_t* task_bitmap = gettaskbitmap();
-
-        //set state, set task bitmap, and clear bit in wait_bitmap
-        TCB** tasks_by_base_priority = gettaskbybase();
-        TCB** tasks_by_priority = gettaskbypriority();
-        TCB* waiter = tasks_by_base_priority[highestPriority];
-        
-        waiter->state = STATE_READY;
-
-        tasks_by_priority[waiter->priority] = waiter;
-        *task_bitmap |= 1U << waiter->priority;
-        q->empty_receive_bitmap &= ~(1U << highestPriority);
+        wake_up_task(&q->empty_receive_bitmap);
         os_exit_critical(saved);
         yield();
         return 1;
@@ -190,19 +168,7 @@ int os_queue_receive_isr(os_queue *q, void* dst){
     //check if any send task is blocked and set it to running
     if(q->full_wait_bitmap != 0){
 
-        uint32_t highestPriority = 31 - __builtin_clz(q->full_wait_bitmap);
-        uint32_t* task_bitmap = gettaskbitmap();
-
-        //set state, set task bitmap, and clear bit in wait_bitmap
-        TCB** tasks_by_base_priority = gettaskbybase();
-        TCB** tasks_by_priority = gettaskbypriority();
-        TCB* waiter = tasks_by_base_priority[highestPriority];
-        
-        waiter->state = STATE_READY;
-
-        tasks_by_priority[waiter->priority] = waiter;
-        *task_bitmap |= 1U << waiter->priority;
-        q->full_wait_bitmap &= ~(1U << highestPriority);
+        wake_up_task(&q->full_wait_bitmap);
         os_exit_critical(saved);
         yield();
         return 1;
